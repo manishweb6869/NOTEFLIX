@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteFlix — Notes, Videos & Web Series Hub</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand-nav">
+      <div class="logo">NoteFlix</div>
+      <nav>
+        <button id="nav-home" class="active" onclick="setView('home')">Home</button>
+        <button id="nav-notes" onclick="setView('note')">Notes</button>
+        <button id="nav-series" onclick="setView('series')">Web Series</button>
+      </nav>
+    </div>
+    <div class="controls">
+      <input id="search-input" type="text" placeholder="Search titles or notes..." oninput="render()" />
+      <button class="btn" onclick="openModal('note')">+ New Note</button>
+      <button class="btn btn-secondary" onclick="openModal('series')">+ Add Series</button>
+      <button class="btn btn-secondary" onclick="exportJson()">Export JSON</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()">Import JSON</button>
+      <input id="import-file" type="file" accept=".json,application/json" style="display: none;" onchange="importJson(event)" />
+    </div>
+  </header>
+
+  <!-- Dynamic Netflix Featured Banner -->
+  <section id="featured-banner" class="hero"></section>
+
+  <main id="app-content"></main>
+
+  <!-- Add / Edit Entry Modal -->
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="modal-title">Add Entry</h2>
+      <form id="entry-form" onsubmit="saveEntry(event)">
+        <input type="hidden" id="entry-id" />
+
+        <div class="field">
+          <label for="entry-type">Section</label>
+          <select id="entry-type" onchange="toggleSeriesFields()">
+            <option value="note">Note</option>
+            <option value="series">Web Series</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="entry-title">Title</label>
+          <input id="entry-title" type="text" required placeholder="e.g., Dark or Project Ideas" />
+        </div>
+
+        <div id="series-fields" class="series-fields">
+          <div class="field">
+            <label for="entry-season">Season</label>
+            <input id="entry-season" type="text" placeholder="e.g., S01" />
+          </div>
+          <div class="field">
+            <label for="entry-episode">Episode</label>
+            <input id="entry-episode" type="text" placeholder="e.g., E04" />
+          </div>
+          <div class="field">
+            <label for="entry-status">Status</label>
+            <select id="entry-status">
+              <option value="Watching">Watching</option>
+              <option value="Completed">Completed</option>
+              <option value="Plan to Watch">Plan to Watch</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="media-fields" style="display: none;">
+          <div class="field">
+            <label for="entry-poster">Banner / Poster Image URL (Optional)</label>
+            <input id="entry-poster" type="text" placeholder="https://example.com/banner.jpg" />
+          </div>
+          <div class="field">
+            <label for="entry-video">Video / Episode URL (YouTube or .mp4 — Optional)</label>
+            <input id="entry-video" type="text" placeholder="https://www.youtube.com/watch?v=... or .mp4" />
+          </div>
+          <div class="field">
+            <label for="entry-trailer">Featured Trailer URL (YouTube or .mp4 — Optional)</label>
+            <input id="entry-trailer" type="text" placeholder="https://www.youtube.com/watch?v=... or trailer.mp4" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="entry-body">Notes / Episode Recap</label>
+          <textarea id="entry-body" placeholder="Write your thoughts, timestamps, or recap..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Episode / Video Theater Modal -->
+  <div id="episode-modal-backdrop" class="modal-backdrop">
+    <div class="modal episode-modal">
+      <div class="episode-modal-header">
+        <div>
+          <span id="ep-modal-badge" class="badge series">Web Series</span>
+          <h2 id="ep-modal-title" style="margin-bottom: 4px;">Series Title</h2>
+          <div id="ep-modal-meta" class="meta">S01 E01 • Watching</div>
+        </div>
+        <button class="small-btn" onclick="closeEpisodeModal()">✕ Close</button>
+      </div>
+
+      <div id="ep-video-container" class="video-player-box"></div>
+
+      <div class="field" style="margin-top: 14px;">
+        <label for="ep-modal-notes">Episode Notes & Recap (Auto-saves when you click Save Note)</label>
+        <textarea id="ep-modal-notes" placeholder="Add episode summary, favorite quotes, or timestamps..."></textarea>
+      </div>
+
+      <div class="modal-footer" style="justify-content: space-between; flex-wrap: wrap;">
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-secondary" id="ep-complete-btn" onclick="markEpisodeCompleted()">✓ Mark Completed</button>
+          <button type="button" class="btn btn-secondary" id="ep-edit-btn">Edit Details</button>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn" onclick="saveEpisodeQuickNote()">Save Note</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
